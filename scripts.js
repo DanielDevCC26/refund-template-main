@@ -6,6 +6,8 @@ const category = document.getElementById("category")
 
 // seleciona os elementos da lista
 const expenseList = document.querySelector("ul")
+const expensesTotal = document.querySelector("aside header h2")
+const expensesQuantity = document.querySelector("aside header p span")
 
 //Captura o evento de input para formatar o valor.
 amount.oninput = () => {
@@ -49,6 +51,7 @@ form.onsubmit = (event) => {
   expenseAdd(newExpense)
 }
 
+// esse método adiciona um novo item na lista
 function expenseAdd(newExpense) {
   try {
     // cria o elemento de (li) para adicionar o item na lista (ul).
@@ -78,15 +81,72 @@ function expenseAdd(newExpense) {
     // adiciona valor da despesa
     const expenseAmount = document.createElement("span")
     expenseAmount.classList.add("expense-amount")
+    expenseAmount.innerHTML = `<small>R$</small>${newExpense.amount.toUpperCase().replace("R$", "")}`
+
+    // cria o icone de remover
+    const removeIcon = document.createElement("img")
+    removeIcon.classList.add("remove-icon")
+    removeIcon.setAttribute("src", "img/remove.svg")
+    removeIcon.setAttribute("alt", "remover")
 
     // adiciona as infos no item
-    expenseItem.append(expenseIcon, expenseInfo)
+    expenseItem.append(expenseIcon, expenseInfo, expenseAmount, removeIcon)
 
     // adiciona o item na lista
     expenseList.append(expenseItem)
+
+    // atualiza os totais
+    updateTotals()
   } catch (error) {
     alert("Não foi possível atualizar a lista de despesas.")
     console.log(error)    
   }
 }
 
+// atualiza os totais
+function updateTotals(){
+  try {
+    // recupera todos os itens (li) da lista (ul)
+    const items = expenseList.children
+    
+    //atualiza a quantidade de items da lista
+    expensesQuantity.textContent = `${items.length} ${items.length > 1 ? "despesas" : "despesa"}`
+
+    // variável para incrementar o toal
+    let total = 0
+
+    //percorre cada item (li) da lista (ul)
+    for(let item = 0; item < items.length; item++){
+      const itemAmount = items[item].querySelector(".expense-amount")
+
+      // remover carcteres não numéricos e substitui a virgula pelo ponto.
+      let value = itemAmount.textContent.replace(/[^\d]/g, "").replace(",",".")
+
+      value = parseFloat(value)
+
+      //verifica se é um número válido
+      if(isNaN(value)) {
+        return alert (
+          "Não foi possível calcular o total. O valor não parece ser um número."
+        )
+      }
+
+      //incrementar o valor total
+      total += Number(value)
+    }
+
+    expensesTotal.textContent = total
+  } catch (error) {
+    console.log(error)
+    alert("não foi possível atualizar os totais")
+  }
+}
+
+// evento que captura o clique nos itens da lista
+expenseList. addEventListener("click", function(event) {
+  // verifica se o elemento clicado é o ícone de remover
+  if(event.target.classList.contains("remove-icon")){
+
+    console.log(event)
+  }
+})
